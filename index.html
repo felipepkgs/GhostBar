@@ -268,6 +268,84 @@
     html { scroll-behavior: auto; }
     *, *::before, *::after { transition-duration: .01ms !important; }
   }
+
+  /* Page rhythm and the product led hero. */
+  section.wrap { padding: clamp(76px, 9vw, 116px) 24px; }
+  .hero { padding: clamp(58px, 8vw, 96px) 0 48px; text-align: left; }
+  .hero-layout { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); align-items: center; gap: clamp(36px, 7vw, 88px); }
+  .hero-copy { min-width: 0; }
+  .hero-kicker { display: flex; align-items: center; gap: 10px; margin: 0 0 24px; color: var(--accent); font-size: 12px; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; }
+  .hero-kicker img { width: 28px; height: 28px; }
+  h1 { font-size: clamp(42px, 6vw, 72px); letter-spacing: -.055em; line-height: .98; }
+  h1 .dim { color: var(--text-dim); }
+  .subhead { max-width: 470px; margin: 0 0 28px; font-size: 17px; line-height: 1.65; }
+  .cta-row { justify-content: flex-start; margin-bottom: 0; }
+  .btn { min-height: 48px; border-radius: 9px; }
+  .btn-primary { background: var(--accent); color: #07120b; font-weight: 650; }
+  .hero-platform { margin: 18px 0 0; color: var(--text-faint); font-size: 12px; }
+  .hero-visual { min-width: 0; padding: clamp(18px, 3vw, 32px); border: 1px solid var(--glass-border); border-radius: 22px; background: linear-gradient(145deg, rgba(255,255,255,.07), rgba(255,255,255,.015)); box-shadow: 0 32px 90px rgba(0,0,0,.38); }
+  .demo { padding: 0; }
+  .demo::before { width: 100%; height: 100%; }
+  .demo img { display: block; width: 100%; height: auto; border-radius: 11px; }
+  .hero-caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 18px; margin: 18px 0 0; color: var(--text-dim); font-size: 12px; }
+  .hero-caption span { color: var(--accent); font: 600 10px ui-monospace, monospace; letter-spacing: .1em; }
+  .section-head { margin-bottom: 36px; }
+  .features { gap: 12px; border: 0; background: transparent; overflow: visible; }
+  .feature { min-height: 190px; padding: 24px; border: 1px solid var(--glass-border); border-radius: 14px; background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018)); }
+  .feature h3 { font-size: 16px; }
+  .feature p { font-size: 14px; line-height: 1.65; }
+  .icon-badge { width: 46px; height: 46px; border-radius: 13px; }
+  .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .theme-card { max-width: none; border-radius: 12px; }
+  .theme-card img { aspect-ratio: 692 / 94; object-fit: cover; }
+  .theme-card::after { height: 100%; background: linear-gradient(90deg, rgba(0,0,0,.52), transparent 72%); }
+  .theme-label { left: 10px; bottom: 9px; font-size: 12px; }
+  .story-section { display: grid; grid-template-columns: .7fr 1.3fr; align-items: start; gap: 36px; }
+  .story-section .section-head { margin: 0; text-align: left; }
+  .story-section .why { max-width: none; margin: 0; padding: 28px 32px; border-radius: 4px 16px 16px 4px; border-inline-start: 3px solid var(--accent); }
+  .why p { font-size: 15px; line-height: 1.8; }
+  #install { border-top: 1px solid var(--glass-border); background: linear-gradient(180deg, rgba(255,255,255,.025), transparent); }
+  #install .section-head { max-width: 620px; }
+  #install .install-block { margin: 0 auto; max-width: 620px; padding: 20px 24px; border-radius: 12px; line-height: 1.9; }
+  #install + p { color: var(--text-dim); }
+  footer.wrap { padding-inline: 24px; }
+  @media (max-width: 760px) {
+    .hero-layout { grid-template-columns: 1fr; gap: 40px; }
+    .hero-copy { max-width: 620px; }
+    .hero-visual { max-width: 680px; }
+    .story-section { display: block; }
+    .story-section .section-head { margin-bottom: 28px; }
+  }
+  @media (max-width: 520px) {
+    section.wrap { padding-block: 68px; }
+    .hero { padding-top: 48px; }
+    .hero-visual { padding: 12px; border-radius: 16px; }
+    .features { grid-template-columns: 1fr; }
+    .feature { min-height: 0; }
+    .theme-grid { grid-template-columns: 1fr; gap: 12px; }
+    .theme-card img { aspect-ratio: 692 / 94; }
+    .story-section .why { padding: 22px; }
+  }
+  .touchbar-preview .section-head { max-width: 650px; margin-inline: 0; text-align: left; }
+  .touchbar-preview .section-head h2 { max-width: 16ch; }
+  .touchbar-shell { width: 100%; overflow-x: auto; padding: 13px; border: 1px solid rgba(255,255,255,.12); border-radius: 20px; background: linear-gradient(155deg,#202124,#090a0b 70%); box-shadow: 0 28px 70px rgba(0,0,0,.36), inset 0 1px rgba(255,255,255,.08); scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.24) transparent; }
+  .touchbar-screen { display: grid; width: 100%; grid-template-columns: repeat(12,minmax(0,1fr)); min-height: 90px; padding: 8px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: repeating-linear-gradient(135deg,#151719 0 2px,#101112 2px 4px); }
+  .touchbar-key { position: relative; display: grid; place-items: center; min-width: 0; min-height: 72px; padding: 0; border: 0; border-radius: 0; background: transparent; color: #e1e3e5; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .touchbar-key:not(:last-child)::before { position: absolute; top: 24%; right: 0; bottom: 24%; border-inline-end: 1px solid rgba(255,255,255,.14); content: ""; pointer-events: none; }
+  .touchbar-key svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .touchbar-key.is-active { border-color: rgba(48,209,88,.55); background: rgba(48,209,88,.12); color: #a6ffc0; }
+  .touchbar-key.is-active::after { position: absolute; inset: 10px; border: 1px solid rgba(48,209,88,.55); border-radius: 50%; content: ""; pointer-events: none; animation: touch-impact 260ms ease-out both; }
+  .siri-key img { width: 24px; height: 24px; object-fit: contain; }
+  .touchbar-key:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .touchbar-demo-status { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 10px 4px 0; }
+  .touchbar-demo-status p { margin: 0; color: var(--text-dim); font-size: 13px; }
+  .touchbar-status-dot { width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
+  .touchbar-simulation-label { margin-left: auto; color: var(--text-faint); font: 10px ui-monospace,monospace; letter-spacing: .1em; }
+  .touchbar-scroll-hint { display: none; margin: 3px 0 0; color: var(--text-faint); font-size: 11px; }
+  @keyframes touch-impact { from { opacity: .75; transform: scale(.65); } to { opacity: 0; transform: scale(1.35); } }
+  @media (hover: hover) and (pointer: fine) { .touchbar-key:hover { background: rgba(255,255,255,.12); } }
+  @media (max-width: 760px) { .touchbar-screen { width: max-content; grid-template-columns: repeat(12,48px); } .touchbar-scroll-hint { display: block; } }
+  @media (prefers-reduced-motion: reduce) { .touchbar-key.is-active::after { animation: none; opacity: 0; } }
 </style>
 </head>
 <body>
@@ -279,6 +357,7 @@
   <div class="brand"><img src="images/ghost-logo.png" alt=""> GhostBar</div>
   <div class="nav-links">
     <a href="#features">Features</a>
+    <a href="#touchbar-preview">Touch Bar preview</a>
     <a href="#themes">Themes</a>
     <a href="#install">Install</a>
     <a href="https://github.com/felipepkgs/GhostBar">GitHub</a>
@@ -287,21 +366,51 @@
 
 <main id="main">
 <header class="hero">
-  <img class="hero-ghost" src="images/ghost-logo.png" alt="">
-  <h1>The Touch Bar, on the screen<br><span class="dim">you're already looking at.</span></h1>
-  <p class="subhead">GhostBar shows your Touch Bar's live touch position, current Control Strip layout, and system action feedback so you can keep your eyes on your screen.</p>
-  <div class="cta-row">
-    <a class="btn btn-primary" href="#install">Install with Homebrew</a>
-    <a class="btn btn-ghost" href="https://github.com/felipepkgs/GhostBar">View on GitHub</a>
+  <div class="hero-layout wrap">
+    <div class="hero-copy">
+      <p class="hero-kicker"><img src="images/ghost-logo.png" alt=""> A second screen for your Touch Bar</p>
+      <h1>Your Touch Bar,<br><span class="dim">back in view.</span></h1>
+      <p class="subhead">See your configured controls, live touch position, and system action feedback without looking away from your screen.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#install">Install with Homebrew <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-ghost" href="https://github.com/felipepkgs/GhostBar">View on GitHub</a>
+      </div>
+      <p class="hero-platform">For Touch Bar MacBook Pro · macOS 13+</p>
+    </div>
+    <div class="hero-visual">
+      <div class="demo">
+        <img src="https://github.com/user-attachments/assets/3cfc8b37-b367-4935-b3df-170f5f82fe97" alt="GhostBar showing the current Control Strip for the active window" width="599" height="130">
+      </div>
+      <p class="hero-caption"><span>LIVE PREVIEW</span> The controls you use, right where you work</p>
+    </div>
   </div>
-  <div class="install-block"><span class="muted"># </span>brew tap felipepkgs/ghostbar
-brew trust --tap felipepkgs/ghostbar
-brew install --cask ghostbar</div>
 </header>
 
-<div class="demo">
-  <img src="https://github.com/user-attachments/assets/3cfc8b37-b367-4935-b3df-170f5f82fe97" alt="GhostBar showing the current Control Strip for the active window" width="599" height="130">
-</div>
+<section id="touchbar-preview" class="wrap touchbar-preview">
+  <div class="section-head">
+    <span class="eyebrow">Interactive HTML model</span>
+    <h2>Try the controls GhostBar brings back into view.</h2>
+    <p>Tap a Touch Bar key to preview its feedback. This is a visual simulation; it does not control macOS.</p>
+  </div>
+  <div class="touchbar-shell">
+    <div class="touchbar-screen" role="group" aria-label="Simulated Touch Bar controls">
+      <button class="touchbar-key" type="button" aria-label="Lower screen brightness" data-feedback="Brightness lowered"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1m0-14.2L17 7M7 17l-2.1 2.1"/></svg></button>
+      <button class="touchbar-key" type="button" aria-label="Raise screen brightness" data-feedback="Brightness raised"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1m0-14.2L17 7M7 17l-2.1 2.1"/><path d="M12 9v6m-3-3h6"/></svg></button>
+      <button class="touchbar-key" type="button" aria-label="Open Launchpad" data-feedback="Launchpad opened"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
+      <button class="touchbar-key" type="button" aria-label="Open app shortcuts" data-feedback="App shortcuts opened"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 9-12h-6l1-6Z"/></svg></button>
+      <button class="touchbar-key" type="button" aria-label="Show keyboard controls" data-feedback="Keyboard controls shown"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6 10h.01M9 10h.01M12 10h.01M15 10h.01M18 10h.01M7 14h.01M10 14h.01M13 14h.01M16 14h1"/></svg></button>
+      <button class="touchbar-key" type="button" aria-label="Previous track" data-feedback="Previous track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v14M19 6 8 12l11 6V6Z"/></svg></button>
+      <button class="touchbar-key" type="button" aria-label="Play or pause" data-feedback="Playback toggled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7L8 5Z"/></svg></button>
+      <button class="touchbar-key" type="button" aria-label="Next track" data-feedback="Next track"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5v14M5 6l11 6-11 6V6Z"/></svg></button>
+      <button class="touchbar-key" type="button" aria-label="Mute audio" data-feedback="Audio muted"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Zm13-1 4 6m0-6-4 6"/></svg></button>
+      <button class="touchbar-key" type="button" aria-label="Lower volume" data-feedback="Volume lowered"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Zm11-.5a4 4 0 0 1 0 5"/></svg></button>
+      <button class="touchbar-key" type="button" aria-label="Raise volume" data-feedback="Volume raised"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Zm11-1a5 5 0 0 1 0 7m2-10a8 8 0 0 1 0 13"/></svg></button>
+      <button class="touchbar-key siri-key" type="button" aria-label="Activate Siri" data-feedback="Siri activated"><img src="images/icons/siri.png" alt=""></button>
+    </div>
+  </div>
+  <div class="touchbar-demo-status"><span class="touchbar-status-dot"></span><p class="touchbar-output" aria-live="polite">Choose a control to preview its response.</p><span class="touchbar-simulation-label">SIMULATED</span></div>
+  <p class="touchbar-scroll-hint">Swipe sideways to explore the full Touch Bar.</p>
+</section>
 
 <section id="features" class="wrap">
   <div class="section-wash" style="background: radial-gradient(ellipse 70% 100% at 50% 0%, rgba(48,209,88,0.045), transparent 70%);"></div>
@@ -363,7 +472,7 @@ brew install --cask ghostbar</div>
   </div>
 </section>
 
-<section id="why-built" class="wrap">
+<section id="why-built" class="wrap story-section">
   <div class="section-head">
     <span class="eyebrow">Backstory</span>
     <h2>Why I built this</h2>
@@ -398,6 +507,18 @@ brew upgrade --cask ghostbar</div>
     <a href="https://github.com/felipepkgs/GhostBar/blob/master/docs/architecture.md">Docs</a>
   </div>
 </footer>
+
+<script>
+  const touchbarKeys = [...document.querySelectorAll(".touchbar-key")];
+  const touchbarOutput = document.querySelector(".touchbar-output");
+  touchbarKeys.forEach((key) => {
+    key.addEventListener("click", () => {
+      touchbarKeys.forEach((otherKey) => otherKey.classList.remove("is-active"));
+      key.classList.add("is-active");
+      touchbarOutput.textContent = key.dataset.feedback;
+    });
+  });
+</script>
 
 </body>
 </html>
