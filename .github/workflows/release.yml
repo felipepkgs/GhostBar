@@ -7,6 +7,7 @@ name: Release
 # the patch component is bumped automatically ("sweet" auto-versioning,
 # no manual release dance needed for routine fixes).
 on:
+  workflow_dispatch:
   push:
     branches: [master]
     paths:
@@ -32,7 +33,7 @@ concurrency:
 
 jobs:
   release:
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
         with:
