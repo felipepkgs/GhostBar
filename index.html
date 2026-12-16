@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>GhostBar</title>
-<meta name="description" content="See your Touch Bar's live touch position, Control Strip layout, and system action feedback on the screen in front of you.">
+<meta name="description" content="See your Touch Bar controls and touch feedback on a floating glass panel.">
 <link rel="icon" href="images/ghost-logo.png">
 <style>
   :root {
@@ -346,6 +346,8 @@
   @media (hover: hover) and (pointer: fine) { .touchbar-key:hover { background: rgba(255,255,255,.12); } }
   @media (max-width: 760px) { .touchbar-screen { width: max-content; grid-template-columns: repeat(12,48px); } .touchbar-scroll-hint { display: block; } }
   @media (prefers-reduced-motion: reduce) { .touchbar-key.is-active::after { animation: none; opacity: 0; } }
+  .glass-shot { display:block; width:100%; height:auto; margin-bottom:18px; border-radius:16px; border:1px solid var(--glass-border); }
+  .glass-preview { display:block; width:100%; height:clamp(420px, 52vw, 620px); border:1px solid var(--glass-border); border-radius:20px; background:#101318; }
 </style>
 </head>
 <body>
@@ -358,7 +360,7 @@
   <div class="nav-links">
     <a href="#features">Features</a>
     <a href="#touchbar-preview">Touch Bar preview</a>
-    <a href="#themes">Themes</a>
+    <a href="#glass">Liquid glass</a>
     <a href="#install">Install</a>
     <a href="https://github.com/felipepkgs/GhostBar">GitHub</a>
   </div>
@@ -381,7 +383,7 @@
       <div class="demo">
         <img src="https://github.com/user-attachments/assets/3cfc8b37-b367-4935-b3df-170f5f82fe97" alt="GhostBar showing the current Control Strip for the active window" width="599" height="130">
       </div>
-      <p class="hero-caption"><span>LIVE PREVIEW</span> The controls you use, right where you work</p>
+      <p class="hero-caption"><span>LIVE PREVIEW</span> Earlier app screenshot</p>
     </div>
   </div>
 </header>
@@ -422,8 +424,8 @@
   <div class="features">
     <div class="feature">
       <span class="icon-badge"><img src="images/icons/touch.png" alt=""></span>
-      <h3>Live touch dot</h3>
-      <p>Tracked via the same low-level digitizer API trackpad-visualizer tools use, rendered as a glowing dot on real macOS frosted glass.</p>
+      <h3>Live touch feedback</h3>
+      <p>Tracked via the same low-level digitizer API trackpad-visualizer tools use, shown on a floating glass pane with a subtle button highlight.</p>
     </div>
     <div class="feature">
       <span class="icon-badge"><img src="images/icons/control-strip.png" alt=""></span>
@@ -432,13 +434,13 @@
     </div>
     <div class="feature">
       <span class="icon-badge"><img src="images/icons/volume.png" alt=""></span>
-      <h3>Named action toasts</h3>
+      <h3>Small key hints</h3>
       <p>Press brightness, volume, mute, media, or keyboard illumination and GhostBar names the action.</p>
     </div>
     <div class="feature">
       <span class="icon-badge"><img src="images/icons/palette.png" alt=""></span>
-      <h3>Eight selectable themes</h3>
-      <p>From restrained glass to Braun-flat to brushed-metal, plus three material finishes: Gold, Silver, Carbon Fiber.</p>
+      <h3>Liquid glass appearance</h3>
+      <p>One transparent pane with beveled buttons and a subtle press highlight.</p>
     </div>
     <div class="feature">
       <span class="icon-badge"><img src="images/icons/keyboard.png" alt=""></span>
@@ -453,25 +455,11 @@
   </div>
 </section>
 
-<section id="themes" class="wrap">
-  <div class="section-wash" style="background: radial-gradient(ellipse 90% 100% at 50% 20%, rgba(34,193,195,0.05), transparent 70%);"></div>
-  <div class="section-head">
-    <span class="eyebrow">Themes</span>
-    <h2>Eight looks, one panel</h2>
-    <p>Pick a theme in Preferences. Changes apply immediately without a relaunch.</p>
-  </div>
-  <div class="theme-grid">
-    <div class="theme-card"><img src="images/theme-vapor.png" alt="Vapor theme preview" width="692" height="94" loading="lazy" decoding="async"><span class="theme-label">Vapor</span></div>
-    <div class="theme-card"><img src="images/theme-meniscus.png" alt="Meniscus theme preview" width="692" height="94" loading="lazy" decoding="async"><span class="theme-label">Meniscus</span></div>
-    <div class="theme-card"><img src="images/theme-ulm.png" alt="Ulm theme preview" width="692" height="94" loading="lazy" decoding="async"><span class="theme-label">Ulm</span></div>
-    <div class="theme-card"><img src="images/theme-instrument.png" alt="Instrument theme preview" width="692" height="94" loading="lazy" decoding="async"><span class="theme-label">Instrument</span></div>
-    <div class="theme-card"><img src="images/theme-unibody.png" alt="Unibody theme preview" width="692" height="94" loading="lazy" decoding="async"><span class="theme-label">Unibody</span></div>
-    <div class="theme-card"><img src="images/theme-vapor-gold.png" alt="Vapor Gold theme preview" width="692" height="94" loading="lazy" decoding="async"><span class="theme-label">Vapor: Gold</span></div>
-    <div class="theme-card"><img src="images/theme-vapor-silver.png" alt="Vapor Silver theme preview" width="692" height="94" loading="lazy" decoding="async"><span class="theme-label">Vapor: Silver</span></div>
-    <div class="theme-card"><img src="images/theme-vapor-carbon.png" alt="Vapor Carbon Fiber theme preview" width="692" height="94" loading="lazy" decoding="async"><span class="theme-label">Vapor: Carbon Fiber</span></div>
-  </div>
+<section id="glass" class="wrap">
+  <div class="section-head"><span class="eyebrow">Liquid glass</span><h2>One clear pane, three placements</h2><p>Explore the animated placement simulation below. Move your pointer over the scene to follow it.</p></div>
+  <img class="glass-shot" src="images/liquid-glass-preview.png" alt="Liquid glass HTML simulation showing the panel on two displays" loading="lazy">
+  <iframe class="glass-preview" src="glass-preview.html" title="Interactive GhostBar glass and placement simulation" loading="lazy"></iframe>
 </section>
-
 <section id="why-built" class="wrap story-section">
   <div class="section-head">
     <span class="eyebrow">Backstory</span>
