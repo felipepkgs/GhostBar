@@ -175,44 +175,6 @@
   .feature h3 { font-size: 15px; font-weight: 620; margin: 0 0 6px; letter-spacing: -0.01em; }
   .feature p { font-size: 13.5px; color: var(--text-dim); margin: 0; line-height: 1.55; }
 
-  /* ---- themes ---- */
-  .theme-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .theme-card {
-    position: relative;
-    width: 100%;
-    max-width: 692px;
-    margin: 0 auto;
-    border-radius: 16px;
-    overflow: hidden;
-    background: #000;
-    border: 1px solid var(--glass-border);
-    box-shadow: 0 12px 34px rgba(0,0,0,0.35);
-  }
-  .theme-card img { display: block; width: 100%; height: auto; }
-  .theme-card::after {
-    content: "";
-    position: absolute; left: 0; right: 0; bottom: 0; height: 65%;
-    background: linear-gradient(180deg, transparent, rgba(0,0,0,0.7));
-    pointer-events: none;
-  }
-  .theme-label {
-    position: absolute;
-    left: 14px; bottom: 12px;
-    z-index: 1;
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 13px;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-    background: rgba(12,12,14,0.6);
-    border: 1px solid rgba(255,255,255,0.14);
-    backdrop-filter: blur(12px);
-  }
-
   /* ---- why ---- */
   .why {
     max-width: 680px;
@@ -295,11 +257,6 @@
   .feature h3 { font-size: 16px; }
   .feature p { font-size: 14px; line-height: 1.65; }
   .icon-badge { width: 46px; height: 46px; border-radius: 13px; }
-  .theme-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
-  .theme-card { max-width: none; border-radius: 12px; }
-  .theme-card img { aspect-ratio: 692 / 94; object-fit: cover; }
-  .theme-card::after { height: 100%; background: linear-gradient(90deg, rgba(0,0,0,.52), transparent 72%); }
-  .theme-label { left: 10px; bottom: 9px; font-size: 12px; }
   .story-section { display: grid; grid-template-columns: .7fr 1.3fr; align-items: start; gap: 36px; }
   .story-section .section-head { margin: 0; text-align: left; }
   .story-section .why { max-width: none; margin: 0; padding: 28px 32px; border-radius: 4px 16px 16px 4px; border-inline-start: 3px solid var(--accent); }
@@ -322,8 +279,6 @@
     .hero-visual { padding: 12px; border-radius: 16px; }
     .features { grid-template-columns: 1fr; }
     .feature { min-height: 0; }
-    .theme-grid { grid-template-columns: 1fr; gap: 12px; }
-    .theme-card img { aspect-ratio: 692 / 94; }
     .story-section .why { padding: 22px; }
   }
   .touchbar-preview .section-head { max-width: 650px; margin-inline: 0; text-align: left; }
@@ -346,7 +301,11 @@
   @media (hover: hover) and (pointer: fine) { .touchbar-key:hover { background: rgba(255,255,255,.12); } }
   @media (max-width: 760px) { .touchbar-screen { width: max-content; grid-template-columns: repeat(12,48px); } .touchbar-scroll-hint { display: block; } }
   @media (prefers-reduced-motion: reduce) { .touchbar-key.is-active::after { animation: none; opacity: 0; } }
-  .glass-shot { display:block; width:100%; height:auto; margin-bottom:18px; border-radius:16px; border:1px solid var(--glass-border); }
+  .placement-stages { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:20px; }
+  .placement-stages article { padding:18px; border:1px solid var(--glass-border); border-radius:14px; background:linear-gradient(145deg,var(--glass-strong),var(--glass)); }
+  .placement-stages span { color:var(--accent); font:600 11px ui-monospace,monospace; }
+  .placement-stages h3 { margin:8px 0 4px; font-size:16px; }
+  .placement-stages p { margin:0; color:var(--text-dim); font-size:13px; }
   .glass-preview { display:block; width:100%; height:clamp(420px, 52vw, 620px); border:1px solid var(--glass-border); border-radius:20px; background:#101318; }
 </style>
 </head>
@@ -381,9 +340,9 @@
     </div>
     <div class="hero-visual">
       <div class="demo">
-        <img src="https://github.com/user-attachments/assets/3cfc8b37-b367-4935-b3df-170f5f82fe97" alt="GhostBar showing the current Control Strip for the active window" width="599" height="130">
+        <img src="images/ghostbar-window.png" alt="GhostBar's liquid glass Control Strip running on macOS" width="750" height="131">
       </div>
-      <p class="hero-caption"><span>LIVE PREVIEW</span> Earlier app screenshot</p>
+      <p class="hero-caption"><span>GHOSTBAR</span> Liquid glass on macOS</p>
     </div>
   </div>
 </header>
@@ -457,7 +416,11 @@
 
 <section id="glass" class="wrap">
   <div class="section-head"><span class="eyebrow">Liquid glass</span><h2>One clear pane, three placements</h2><p>Explore the animated placement simulation below. Move your pointer over the scene to follow it.</p></div>
-  <img class="glass-shot" src="images/liquid-glass-preview.png" alt="Liquid glass HTML simulation showing the panel on two displays" loading="lazy">
+  <div class="placement-stages" aria-label="Placement options">
+    <article><span>01</span><h3>Built-in display</h3><p>Keep the pane centered on your MacBook.</p></article>
+    <article><span>02</span><h3>Cursor display</h3><p>Center the pane on the screen under your pointer.</p></article>
+    <article><span>03</span><h3>Follow mouse</h3><p>Move the pane with your pointer, within screen edges.</p></article>
+  </div>
   <iframe class="glass-preview" src="glass-preview.html" title="Interactive GhostBar glass and placement simulation" loading="lazy"></iframe>
 </section>
 <section id="why-built" class="wrap story-section">
