@@ -11,11 +11,8 @@ enum SettingsKey {
     static let lastUpdateCheck = "GhostBar.lastUpdateCheck"
     static let hotkeyKeyCode = "GhostBar.hotkeyKeyCode"
     static let hotkeyModifiers = "GhostBar.hotkeyModifiers"
-    static let panelTheme = "GhostBar.panelTheme"
+    static let followCursorDisplay = "GhostBar.followCursorDisplay"
     static let playTouchSound = "GhostBar.playTouchSound"
-    static let touchFeedbackStyle = "GhostBar.touchFeedbackStyle"
-    static let flashTouchedSegment = "GhostBar.flashTouchedSegment"
-    static let touchFeedbackColorHex = "GhostBar.touchFeedbackColorHex"
 }
 
 /// Read-side for OverlayPanelController. Defaults are inlined here rather
@@ -61,8 +58,8 @@ enum Settings {
         UserDefaults.standard.set(Int(modifiers), forKey: SettingsKey.hotkeyModifiers)
     }
 
-    static var panelTheme: PanelTheme {
-        PanelTheme(rawValue: UserDefaults.standard.string(forKey: SettingsKey.panelTheme) ?? "") ?? .vapor
+    static var followCursorDisplay: Bool {
+        UserDefaults.standard.object(forKey: SettingsKey.followCursorDisplay) as? Bool ?? true
     }
 
     // Off by default — the whole point of the dot/panel is a silent,
@@ -72,22 +69,4 @@ enum Settings {
         UserDefaults.standard.bool(forKey: SettingsKey.playTouchSound)
     }
 
-    // .none by default — same reasoning as playTouchSound: additive, opt-in
-    // polish, not a default-on behavior change to an already-shipped panel.
-    static var touchFeedbackStyle: TouchFeedbackStyle {
-        TouchFeedbackStyle(rawValue: UserDefaults.standard.string(forKey: SettingsKey.touchFeedbackStyle) ?? "") ?? .none
-    }
-
-    static var flashTouchedSegment: Bool {
-        UserDefaults.standard.bool(forKey: SettingsKey.flashTouchedSegment)
-    }
-
-    // White by default — unlike the dot itself, these are brand-new visual
-    // elements with no per-theme identity yet (see style.css's
-    // --touch-feedback-color comment), so a neutral color that reads
-    // reasonably against all 8 themes is the safer default over picking
-    // one theme's own accent.
-    static var touchFeedbackColorHex: String {
-        UserDefaults.standard.string(forKey: SettingsKey.touchFeedbackColorHex) ?? "#FFFFFF"
-    }
 }
