@@ -11,7 +11,7 @@ enum SettingsKey {
     static let lastUpdateCheck = "GhostBar.lastUpdateCheck"
     static let hotkeyKeyCode = "GhostBar.hotkeyKeyCode"
     static let hotkeyModifiers = "GhostBar.hotkeyModifiers"
-    static let followCursorDisplay = "GhostBar.followCursorDisplay"
+    static let panelPlacement = "GhostBar.panelPlacement"
     static let playTouchSound = "GhostBar.playTouchSound"
 }
 
@@ -20,6 +20,18 @@ enum SettingsKey {
 /// before OverlayPanelController's own property initializers, which is
 /// ordering-fragile; a nil-coalesced fallback isn't.
 enum Settings {
+    enum PanelPlacement: String, CaseIterable {
+        case builtIn, cursorDisplay, followMouse
+
+        var title: String {
+            switch self {
+            case .builtIn: "Center on built-in display"
+            case .cursorDisplay: "Center on cursor's display"
+            case .followMouse: "Follow mouse"
+            }
+        }
+    }
+
     static var idleHideDelay: Double {
         UserDefaults.standard.object(forKey: SettingsKey.idleHideDelay) as? Double ?? 1.5
     }
@@ -33,7 +45,7 @@ enum Settings {
     }
 
     static var panelOpacity: Double {
-        UserDefaults.standard.object(forKey: SettingsKey.panelOpacity) as? Double ?? 1.0
+        max(0.85, UserDefaults.standard.object(forKey: SettingsKey.panelOpacity) as? Double ?? 1.0)
     }
 
     static var hasOnboarded: Bool {
@@ -58,8 +70,8 @@ enum Settings {
         UserDefaults.standard.set(Int(modifiers), forKey: SettingsKey.hotkeyModifiers)
     }
 
-    static var followCursorDisplay: Bool {
-        UserDefaults.standard.object(forKey: SettingsKey.followCursorDisplay) as? Bool ?? true
+    static var panelPlacement: PanelPlacement {
+        PanelPlacement(rawValue: UserDefaults.standard.string(forKey: SettingsKey.panelPlacement) ?? "") ?? .cursorDisplay
     }
 
     // Off by default — the whole point of the dot/panel is a silent,

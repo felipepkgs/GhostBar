@@ -24,12 +24,12 @@ Strip layout + active mode, read straight from macOS's own preferences.
   up as it crosses.
 - **Asserts your real mode** (Function Keys or Control Strip) from macOS's
   own preferences — not a guess — and refreshes live as you switch apps.
-- **Centers on the cursor's display**, with an option to stay on the built-in display.
+- **Three placement modes** — center on the built-in display, center on the cursor's display, or follow the mouse.
 - **Small key hints** for the touched button and recognized system actions.
 - **Auto show/hide** — appears on touch and fades ~1.5s after you lift your finger.
 - **Liquid glass surface** with a subtle press effect on the touched button.
 - **Global hotkey** (`⌃⌥⌘T` by default, rebindable) to pin the panel open.
-- **Preferences** for hide delays, panel size/opacity, display choice,
+- **Preferences** for hide delays, panel size/opacity, placement,
   and the hotkey — all applied live, no relaunch needed.
 - **Checks for updates** against the latest GitHub release (throttled daily),
   no Sparkle, no self-replacing binary.

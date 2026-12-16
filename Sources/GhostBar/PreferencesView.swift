@@ -9,7 +9,7 @@ struct PreferencesView: View {
     @AppStorage(SettingsKey.actionHideDelay) private var actionHideDelay = 2.5
     @AppStorage(SettingsKey.panelScale) private var panelScale = 1.0
     @AppStorage(SettingsKey.panelOpacity) private var panelOpacity = 1.0
-    @AppStorage(SettingsKey.followCursorDisplay) private var followCursorDisplay = true
+    @AppStorage(SettingsKey.panelPlacement) private var panelPlacement = Settings.PanelPlacement.cursorDisplay.rawValue
     @AppStorage(SettingsKey.playTouchSound) private var playTouchSound = false
 
     // See OnboardingView's comment: @State's macro plugin isn't resolvable
@@ -39,14 +39,18 @@ struct PreferencesView: View {
                 LabeledSlider(label: "Panel size", value: $panelScale, range: 0.75...1.5) {
                     String(format: "%.0f%%", $0 * 100)
                 }
-                LabeledSlider(label: "Panel opacity", value: $panelOpacity, range: 0.4...1.0) {
+                LabeledSlider(label: "Panel opacity", value: $panelOpacity, range: 0.85...1.0) {
                     String(format: "%.0f%%", $0 * 100)
                 }
                 Button("Preview") { overlay.preview() }
             }
 
             Section("Position") {
-                Toggle("Follow cursor's display", isOn: $followCursorDisplay)
+                Picker("Placement", selection: $panelPlacement) {
+                    ForEach(Settings.PanelPlacement.allCases, id: \.self) { placement in
+                        Text(placement.title).tag(placement.rawValue)
+                    }
+                }
             }
 
             Section("Global Hotkey") {
