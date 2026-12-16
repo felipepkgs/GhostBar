@@ -17,5 +17,6 @@ scene.addEventListener('pointermove',e=>{const r=scene.getBoundingClientRect();x
 scene.onpointerenter=()=>hovering=true;scene.onpointerleave=()=>{hovering=false;start=undefined};
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function tick(t){if(!hovering&&!reduced.matches){if(start===undefined)start=t;const phase=(t-start)/1800;x=.5+.4*Math.sin(phase);y=.52+.26*Math.sin(phase*1.5);draw()}requestAnimationFrame(tick)}
-window.addEventListener('resize',draw);draw();requestAnimationFrame(tick);
+requestAnimationFrame(tick);
+window.addEventListener('resize',draw);draw();
 </script></html>
