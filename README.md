@@ -65,6 +65,9 @@ For building from source, dev iteration, and architecture details, see
 
 ## Docs
 
+- [Liquid glass preview](docs/glass-preview.html) — interactive placement simulation
+- [Preview screenshot](docs/liquid-glass-preview.png) — rendered HTML simulation
+
 - [Architecture](docs/architecture.md) — file-by-file breakdown, building from source
 - [Investigated dead ends](docs/dead-ends.md) — Touch Bar content mirroring, Now Playing info
 - [Releasing](docs/releasing.md) — how the auto-release + Homebrew tap pipeline works
