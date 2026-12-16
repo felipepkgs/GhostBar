@@ -1,6 +1,6 @@
 # GhostBar
 
-<img width="750" alt="GhostBar liquid glass Control Strip on macOS" src="docs/ghostbar-window.png" />
+<img width="750" alt="GhostBar live liquid glass preview" src="docs/GIFs/live-preview.gif" />
 
 > The Touch Bar, on the screen you're already looking at.
 
