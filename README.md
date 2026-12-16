@@ -1,6 +1,6 @@
 # GhostBar
 
-<img width="599" height="130" alt="Gravação 2026-09-19 at 00 14 19" src="https://github.com/user-attachments/assets/3cfc8b37-b367-4935-b3df-170f5f82fe97" />
+<img width="750" alt="GhostBar liquid glass Control Strip on macOS" src="docs/ghostbar-window.png" />
 
 > The Touch Bar, on the screen you're already looking at.
 
@@ -28,6 +28,8 @@ Strip layout + active mode, read straight from macOS's own preferences.
 - **Small key hints** for the touched button and recognized system actions.
 - **Auto show/hide** — appears on touch and fades ~1.5s after you lift your finger.
 - **Liquid glass surface** with a subtle press effect on the touched button.
+- **Three placement modes**: center on the built-in display, center on the
+  cursor's display, or follow the mouse within screen boundaries.
 - **Global hotkey** (`⌃⌥⌘T` by default, rebindable) to pin the panel open.
 - **Preferences** for hide delays, panel size/opacity, placement,
   and the hotkey — all applied live, no relaunch needed.
