@@ -11,11 +11,8 @@ enum SettingsKey {
     static let lastUpdateCheck = "GhostBar.lastUpdateCheck"
     static let hotkeyKeyCode = "GhostBar.hotkeyKeyCode"
     static let hotkeyModifiers = "GhostBar.hotkeyModifiers"
-    static let panelTheme = "GhostBar.panelTheme"
+    static let panelPlacement = "GhostBar.panelPlacement"
     static let playTouchSound = "GhostBar.playTouchSound"
-    static let touchFeedbackStyle = "GhostBar.touchFeedbackStyle"
-    static let flashTouchedSegment = "GhostBar.flashTouchedSegment"
-    static let touchFeedbackColorHex = "GhostBar.touchFeedbackColorHex"
 }
 
 /// Read-side for OverlayPanelController. Defaults are inlined here rather
@@ -23,6 +20,18 @@ enum SettingsKey {
 /// before OverlayPanelController's own property initializers, which is
 /// ordering-fragile; a nil-coalesced fallback isn't.
 enum Settings {
+    enum PanelPlacement: String, CaseIterable {
+        case builtIn, cursorDisplay, followMouse
+
+        var title: String {
+            switch self {
+            case .builtIn: "Center on built-in display"
+            case .cursorDisplay: "Center on cursor's display"
+            case .followMouse: "Follow mouse"
+            }
+        }
+    }
+
     static var idleHideDelay: Double {
         UserDefaults.standard.object(forKey: SettingsKey.idleHideDelay) as? Double ?? 1.5
     }
@@ -36,7 +45,7 @@ enum Settings {
     }
 
     static var panelOpacity: Double {
-        UserDefaults.standard.object(forKey: SettingsKey.panelOpacity) as? Double ?? 1.0
+        max(0.85, UserDefaults.standard.object(forKey: SettingsKey.panelOpacity) as? Double ?? 1.0)
     }
 
     static var hasOnboarded: Bool {
@@ -61,8 +70,8 @@ enum Settings {
         UserDefaults.standard.set(Int(modifiers), forKey: SettingsKey.hotkeyModifiers)
     }
 
-    static var panelTheme: PanelTheme {
-        PanelTheme(rawValue: UserDefaults.standard.string(forKey: SettingsKey.panelTheme) ?? "") ?? .vapor
+    static var panelPlacement: PanelPlacement {
+        PanelPlacement(rawValue: UserDefaults.standard.string(forKey: SettingsKey.panelPlacement) ?? "") ?? .cursorDisplay
     }
 
     // Off by default — the whole point of the dot/panel is a silent,
@@ -72,22 +81,4 @@ enum Settings {
         UserDefaults.standard.bool(forKey: SettingsKey.playTouchSound)
     }
 
-    // .none by default — same reasoning as playTouchSound: additive, opt-in
-    // polish, not a default-on behavior change to an already-shipped panel.
-    static var touchFeedbackStyle: TouchFeedbackStyle {
-        TouchFeedbackStyle(rawValue: UserDefaults.standard.string(forKey: SettingsKey.touchFeedbackStyle) ?? "") ?? .none
-    }
-
-    static var flashTouchedSegment: Bool {
-        UserDefaults.standard.bool(forKey: SettingsKey.flashTouchedSegment)
-    }
-
-    // White by default — unlike the dot itself, these are brand-new visual
-    // elements with no per-theme identity yet (see style.css's
-    // --touch-feedback-color comment), so a neutral color that reads
-    // reasonably against all 8 themes is the safer default over picking
-    // one theme's own accent.
-    static var touchFeedbackColorHex: String {
-        UserDefaults.standard.string(forKey: SettingsKey.touchFeedbackColorHex) ?? "#FFFFFF"
-    }
 }

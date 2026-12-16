@@ -11,7 +11,6 @@ management; the overlay's visuals are plain HTML/CSS/JS in a `WKWebView`.
 | `ActionKeyReader.swift` | Named system actions (`NSEvent.systemDefined`) |
 | `OverlayPanelController.swift` | The floating glass panel, show/hide, positioning, native ↔ JS bridge |
 | `ControlStripReader.swift` | Real Control Strip layout + Touch Bar mode (`CFPreferences`) |
-| `PanelTheme.swift` | The selectable themes — see [Themes](themes.md) |
 | `Settings.swift` | `UserDefaults`-backed Preferences values |
 | `PreferencesView.swift` / `OnboardingView.swift` / `SwiftUIWindowController.swift` | Preferences + first-launch windows (SwiftUI) |
 | `SingleInstanceLock.swift` | Atomic `flock`-based single-instance guard |

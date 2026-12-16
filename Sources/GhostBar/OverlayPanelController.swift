@@ -46,7 +46,6 @@ final class OverlayPanelController: NSObject {
     private let showAnimDuration: TimeInterval = 0.22
     private let hideAnimDuration: TimeInterval = 0.28
 
-    private static let originDefaultsKey = "GhostBar.panelOrigin"
 
     // NSWindow.didMoveNotification fires for both a real user drag AND our
     // own positionPanel() calling setFrameOrigin — without this flag,
@@ -57,12 +56,7 @@ final class OverlayPanelController: NSObject {
     // builtInScreen() never ran again after that).
     private var isRepositioningProgrammatically = false
 
-    // The screen positionPanel() last placed the panel on — compared against
-    // the cursor's current screen on every touch tick so the panel follows
-    // live as you move to another monitor, instead of only re-resolving at
-    // the start of a new gesture (which meant lifting your finger and
-    // waiting for a fade before a screen change took effect).
-    private var currentScreen: NSScreen?
+    private var displayTrackingTimer: Timer?
 
     private let stripReader = ControlStripReader()
 
@@ -83,7 +77,7 @@ final class OverlayPanelController: NSObject {
         glass.blendingMode = .behindWindow
         glass.state = .active
         glass.wantsLayer = true
-        glass.layer?.cornerRadius = 22
+        glass.layer?.cornerRadius = 26
         glass.layer?.masksToBounds = true
         glass.layer?.borderWidth = 1
         glass.layer?.borderColor = NSColor(white: 1, alpha: 0.12).cgColor
@@ -106,21 +100,18 @@ final class OverlayPanelController: NSObject {
         panel.backgroundColor = .clear
         panel.hasShadow = true
         panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        panel.isMovableByWindowBackground = true
+        panel.isMovableByWindowBackground = false
+        panel.ignoresMouseEvents = true
         panel.contentView = glass
         self.panel = panel
 
         super.init()
 
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(panelDidMove),
-            name: NSWindow.didMoveNotification, object: panel
-        )
         NSWorkspace.shared.notificationCenter.addObserver(
             self, selector: #selector(frontmostAppChanged),
             name: NSWorkspace.didActivateApplicationNotification, object: nil
         )
-        // Preferences' sliders/theme picker write straight to UserDefaults
+        // Preferences' sliders write straight to UserDefaults
         // via @AppStorage — without this, a change while Preview is open
         // only took effect on the next click of the Preview button itself,
         // since applyPanelSize()/the theme push otherwise only ran from
@@ -135,18 +126,6 @@ final class OverlayPanelController: NSObject {
 
         loadOverlay()
         positionPanel()
-    }
-
-    /// Remembers a manually dragged position across launches; otherwise
-    /// centers low on the main screen, roughly under the physical Touch Bar.
-    /// Ignores moves positionPanel() made itself — see
-    /// isRepositioningProgrammatically's comment.
-    @objc private func panelDidMove() {
-        guard !isRepositioningProgrammatically else { return }
-        let origin = panel.frame.origin
-        UserDefaults.standard.set(
-            "\(origin.x),\(origin.y)", forKey: Self.originDefaultsKey
-        )
     }
 
     private func setPanelOrigin(_ origin: NSPoint) {
@@ -165,28 +144,11 @@ final class OverlayPanelController: NSObject {
         refreshLiveLayout()
     }
 
-    /// See the observer registration comment. applyPanelSize() covers
-    /// panel-size + the theme's native chrome (corner radius/border);
-    /// opacity and the theme's CSS/JS side aren't part of that, so they're
-    /// re-applied directly here too.
     @objc private func defaultsChanged() {
-        guard isPinned else { return }
+        guard panel.isVisible else { return }
         applyPanelSize()
         panel.alphaValue = CGFloat(Settings.panelOpacity)
-        webView.evaluateJavaScript("window.setTheme && window.setTheme(\"\(Settings.panelTheme.rawValue)\");")
-        pushTouchFeedbackSettings()
-    }
-
-    /// Preferences > Touch Feedback's style/segment-flash/color — pushed
-    /// here (called from both refreshLiveLayout, before every show, and
-    /// defaultsChanged, for live Preview updates) rather than folded into
-    /// refreshLiveLayout itself, since defaultsChanged doesn't need the
-    /// Control Strip/mode re-fetch that function also does.
-    private func pushTouchFeedbackSettings() {
-        let style = Settings.touchFeedbackStyle.rawValue
-        let flashSegment = Settings.flashTouchedSegment
-        let colorHex = Settings.touchFeedbackColorHex
-        webView.evaluateJavaScript("window.setTouchFeedback && window.setTouchFeedback(\"\(style)\", \(flashSegment), \"\(colorHex)\");")
+        positionPanel()
     }
 
     private func loadOverlay() {
@@ -197,34 +159,10 @@ final class OverlayPanelController: NSObject {
         webView.loadFileURL(url, allowingReadAccessTo: url.deletingLastPathComponent())
     }
 
-    /// Always resolves the screen fresh (cursor's screen wins, falling back
-    /// to the built-in display then NSScreen.main) — the panel is glued to
-    /// wherever the user is actually looking, not pinned to whichever screen
-    /// it first happened to appear on. A manually dragged position is only
-    /// honored when it lands on THAT resolved screen, so dragging on one
-    /// monitor can't freeze the panel there once the cursor moves to another.
+    /// Centers on the selected display, or stays near the pointer when following the mouse.
     private func positionPanel() {
         applyPanelSize()
-
-        guard let screen = cursorScreen() ?? builtInScreen() ?? NSScreen.main else { return }
-        currentScreen = screen
-
-        if let saved = UserDefaults.standard.string(forKey: Self.originDefaultsKey) {
-            let parts = saved.split(separator: ",").compactMap { Double($0) }
-            if parts.count == 2 {
-                let origin = NSPoint(x: parts[0], y: parts[1])
-                let candidate = NSRect(origin: origin, size: panel.frame.size)
-                if screen.frame.intersects(candidate) {
-                    setPanelOrigin(origin)
-                    return
-                }
-            }
-        }
-
-        let frame = screen.visibleFrame
-        let x = frame.midX - panel.frame.width / 2
-        let y = frame.minY + 60
-        setPanelOrigin(NSPoint(x: x, y: y))
+        repositionIfNeeded()
     }
 
     /// Applies Preferences' panel-size scale, resized around the panel's
@@ -246,14 +184,12 @@ final class OverlayPanelController: NSObject {
         // Native AppKit layer properties, not page content — pageZoom
         // doesn't touch these, so they'd stay visually fixed-size while
         // everything else scales unless set here too. Corner radius and
-        // border color also come from the current Preferences theme (see
-        // PanelTheme) — the WebView's own CSS can round its inner elements,
+        // border color define the native glass silhouette. The WebView's CSS can round its inner elements,
         // but this outer clip is what actually defines the panel's
         // silhouette, and the page can't reach it.
-        let theme = Settings.panelTheme
-        glass.layer?.cornerRadius = theme.cornerRadius * scale
+        glass.layer?.cornerRadius = 26 * scale
         glass.layer?.borderWidth = 1 * scale
-        glass.layer?.borderColor = theme.borderColor.cgColor
+        glass.layer?.borderColor = NSColor(white: 1, alpha: 0.28).cgColor
 
         let newSize = NSSize(width: Self.baseSize.width * scale, height: Self.baseSize.height * scale)
         guard panel.frame.size != newSize else { return }
@@ -265,13 +201,20 @@ final class OverlayPanelController: NSObject {
         isRepositioningProgrammatically = false
     }
 
-    /// Re-resolves the cursor's screen and repositions only if it actually
-    /// differs from where the panel currently sits — called on every touch
-    /// tick so the panel tracks the cursor live, without doing the full
-    /// UserDefaults/screen-matching work on every single call.
-    private func repositionIfScreenChanged() {
-        guard cursorScreen() ?? builtInScreen() ?? NSScreen.main !== currentScreen else { return }
-        positionPanel()
+    private func repositionIfNeeded() {
+        let placement = Settings.panelPlacement
+        let cursorBased = placement != .builtIn
+        guard let screen = (cursorBased ? cursorScreen() : builtInScreen()) ?? NSScreen.main else { return }
+        let frame = screen.visibleFrame
+        let pointer = NSEvent.mouseLocation
+        let x = placement == .followMouse ? pointer.x - panel.frame.width / 2 : frame.midX - panel.frame.width / 2
+        let y = placement == .followMouse ? pointer.y + 24 : frame.midY - panel.frame.height / 2
+        let origin = NSPoint(
+            x: min(max(x, frame.minX), frame.maxX - panel.frame.width),
+            y: min(max(y, frame.minY), frame.maxY - panel.frame.height)
+        )
+        guard abs(panel.frame.minX - origin.x) > 1 || abs(panel.frame.minY - origin.y) > 1 else { return }
+        setPanelOrigin(origin)
     }
 
     private func cursorScreen() -> NSScreen? {
@@ -306,6 +249,11 @@ final class OverlayPanelController: NSObject {
         refreshLiveLayout()
         panel.alphaValue = 0
         panel.orderFrontRegardless()
+        if displayTrackingTimer == nil {
+            displayTrackingTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
+                self?.repositionIfNeeded()
+            }
+        }
         let restingAlpha = CGFloat(Settings.panelOpacity)
         NSAnimationContext.runAnimationGroup { ctx in
             ctx.duration = showAnimDuration
@@ -323,14 +271,9 @@ final class OverlayPanelController: NSObject {
             guard let self, self.panel.alphaValue == 0 else { return }
             self.panel.orderOut(nil)
             self.panel.alphaValue = 1
+            self.displayTrackingTimer?.invalidate()
+            self.displayTrackingTimer = nil
         })
-    }
-
-    /// Preferences' "Reset Position" — forgets any manually dragged spot and
-    /// re-centers on the cursor's current screen.
-    func resetPosition() {
-        UserDefaults.standard.removeObject(forKey: Self.originDefaultsKey)
-        positionPanel()
     }
 
     /// Preferences' "Preview" — shows the panel with whatever draft
@@ -365,7 +308,7 @@ final class OverlayPanelController: NSObject {
     /// Must be called on the main thread.
     func sendTouch(x: Float, active: Bool) {
         if active {
-            repositionIfScreenChanged()
+            repositionIfNeeded()
             revealPanel(hideAfter: idleHideDelay)
             // Edge-triggered (fires once per touch-down, not every tick a
             // finger stays down) — Settings.playTouchSound is off by
@@ -410,7 +353,7 @@ final class OverlayPanelController: NSObject {
     /// as a text label, held a bit longer than a plain touch since it's meant
     /// to be read, not just glanced at.
     func sendAction(_ label: String) {
-        repositionIfScreenChanged()
+        repositionIfNeeded()
         revealPanel(hideAfter: actionHideDelay)
         let escaped = label.replacingOccurrences(of: "\"", with: "\\\"")
         webView.evaluateJavaScript("window.onAction && window.onAction(\"\(escaped)\");")
@@ -418,7 +361,7 @@ final class OverlayPanelController: NSObject {
 
     /// Shows the panel (if hidden) and (re)schedules the idle auto-hide,
     /// unless pinned open via the hotkey. Screen tracking itself now happens
-    /// in repositionIfScreenChanged(), called on every touch tick regardless
+    /// in repositionIfNeeded(), called on every touch tick regardless
     /// of visibility — this just handles the fade and the hide timer.
     private func revealPanel(hideAfter delay: TimeInterval) {
         if !panel.isVisible {
@@ -450,8 +393,6 @@ final class OverlayPanelController: NSObject {
         let modeLiteral = mode == .functionKeys ? "functionKeys" : "controlStrip"
         webView.evaluateJavaScript("window.setMode && window.setMode(\"\(modeLiteral)\");")
 
-        webView.evaluateJavaScript("window.setTheme && window.setTheme(\"\(Settings.panelTheme.rawValue)\");")
-        pushTouchFeedbackSettings()
     }
 
     private struct JSONIcon: Encodable {
