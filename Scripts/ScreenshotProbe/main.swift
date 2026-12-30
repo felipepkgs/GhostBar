@@ -29,6 +29,9 @@ if CommandLine.arguments.contains("--view") {
     let caption = mirror.subviews.compactMap { $0 as? NSTextField }.first!
     precondition(!caption.isHidden && caption.stringValue == "Volume Up")
     precondition(caption.frame.maxY <= MirrorView.captionHeight)
+    let strip = mirror.subviews.first { $0.layer?.cornerCurve == .continuous }!
+    precondition(strip.layer?.masksToBounds == true && strip.layer?.cornerRadius == 7.5)
+    precondition(strip.frame.minY >= caption.frame.maxY)
     let rep = snapshot()
     precondition(rep.colorAt(x: rep.pixelsWide / 2, y: 15 * rep.pixelsHigh / 54)!.alphaComponent > 0)
     mirror.touch(x: 0, active: false)

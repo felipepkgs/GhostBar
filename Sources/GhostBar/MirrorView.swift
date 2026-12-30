@@ -6,8 +6,7 @@ final class MirrorView: NSView {
     private var refreshAfterCapture = false
     private var clearTap: DispatchWorkItem?
     private var downAt: DispatchTime?
-    private var image: CGImage?
-    private var finger: CGFloat?
+    private let strip = StripView()
     static let captionHeight: CGFloat = 24
     private let caption = NSTextField(labelWithString: "")
     private var clearAction: DispatchWorkItem?
@@ -15,6 +14,12 @@ final class MirrorView: NSView {
     var hasAction: Bool { clearAction != nil }
 
     func start() {
+        strip.frame = CGRect(x: 0, y: Self.captionHeight, width: bounds.width, height: bounds.height - Self.captionHeight)
+        strip.autoresizingMask = [.width, .height]
+        strip.wantsLayer = true
+        strip.layer?.cornerCurve = .continuous
+        strip.layer?.masksToBounds = true
+        addSubview(strip)
         caption.font = .systemFont(ofSize: 14, weight: .medium)
         caption.textColor = .white
         caption.backgroundColor = .black
@@ -51,7 +56,7 @@ final class MirrorView: NSView {
         pending = nil
         clearTap?.cancel()
         clearAction?.cancel()
-        image = nil
+        strip.image = nil
     }
 
     private func sample() {
@@ -63,8 +68,7 @@ final class MirrorView: NSView {
             let frame = try? ScreenshotCapture.frame()
             DispatchQueue.main.async { [weak self] in
                 guard let self, self.window != nil else { return }
-                self.image = frame
-                self.needsDisplay = true
+                self.strip.image = frame
                 if self.failed != (frame == nil) {
                     self.failed = frame == nil
                     if !self.hasAction { self.showCaptureStatus() }
@@ -94,30 +98,37 @@ final class MirrorView: NSView {
                     refreshAfterCapture = true
                 }
             }
-            finger = CGFloat(min(1, max(0, x)))
-            needsDisplay = true
+            strip.finger = CGFloat(min(1, max(0, x)))
         } else if let downAt {
             self.downAt = nil
             // Keep a brief tap visible even if both edges arrived before draw().
             let clear = DispatchWorkItem { [weak self] in
-                self?.finger = nil
-                self?.needsDisplay = true
+                self?.strip.finger = nil
             }
             clearTap = clear
             DispatchQueue.main.asyncAfter(deadline: downAt + 0.12, execute: clear)
         }
     }
+}
+
+private final class StripView: NSView {
+    var image: CGImage? { didSet { needsDisplay = true } }
+    var finger: CGFloat? { didSet { needsDisplay = true } }
+
+    override func layout() {
+        super.layout()
+        layer?.cornerRadius = bounds.height / 4
+    }
 
     override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
-        let bar = CGRect(x: 0, y: Self.captionHeight, width: bounds.width, height: bounds.height - Self.captionHeight)
         context.clear(bounds)
-        if let image { context.draw(image, in: bar) }
+        if let image { context.draw(image, in: bounds) }
         if let finger {
-            let x = min(max(9, bar.width * finger), bar.width - 9)
+            let x = min(max(9, bounds.width * finger), bounds.width - 9)
             context.setStrokeColor(NSColor.cyan.cgColor)
             context.setLineWidth(2)
-            context.strokeEllipse(in: CGRect(x: x - 8, y: bar.midY - 8, width: 16, height: 16))
+            context.strokeEllipse(in: CGRect(x: x - 8, y: bounds.midY - 8, width: 16, height: 16))
         }
     }
 }
