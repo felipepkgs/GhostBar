@@ -6,6 +6,7 @@ final class OverlayPanelController: NSObject {
     private let panel: NSPanel
     private let glass: NSVisualEffectView
     private let webView: WKWebView
+    private weak var mirror: MirrorView?
     private var lastSend: TimeInterval = 0
     private let minInterval: TimeInterval = 1.0 / 60.0 // caps evaluateJavaScript rate
     private var wasTouchActive = false
@@ -249,6 +250,11 @@ final class OverlayPanelController: NSObject {
         refreshLiveLayout()
         panel.alphaValue = 0
         panel.orderFrontRegardless()
+        if ProcessInfo.processInfo.environment["GHOSTBAR_CAPTURE"] == "screenshot" {
+            let view = MirrorView(frame: webView.frame)
+            view.start(over: webView)
+            mirror = view
+        }
         if displayTrackingTimer == nil {
             displayTrackingTimer = Timer.scheduledTimer(withTimeInterval: 1.0 / 30.0, repeats: true) { [weak self] _ in
                 self?.repositionIfNeeded()
@@ -269,6 +275,7 @@ final class OverlayPanelController: NSObject {
             panel.animator().alphaValue = 0
         }, completionHandler: { [weak self] in
             guard let self, self.panel.alphaValue == 0 else { return }
+            self.mirror?.stop()
             self.panel.orderOut(nil)
             self.panel.alphaValue = 1
             self.displayTrackingTimer?.invalidate()
@@ -287,6 +294,7 @@ final class OverlayPanelController: NSObject {
     /// Preferences closes.
     func preview() {
         if panel.isVisible {
+            mirror?.stop()
             panel.orderOut(nil)
             panel.alphaValue = 1
         }
@@ -320,6 +328,7 @@ final class OverlayPanelController: NSObject {
                 maybeScheduleTouchSound(x: x)
             }
         }
+        mirror?.touch(x: x, active: active)
         wasTouchActive = active
 
         let now = ProcessInfo.processInfo.systemUptime
