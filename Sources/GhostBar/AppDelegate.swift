@@ -19,8 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // so a rejected duplicate never reaches this point at all. See
         // SingleInstanceLock.swift for why (an atomic file lock replacing
         // an earlier NSWorkspace-based check that had a real TOCTOU race).
-        touchReader.onTouch = { [weak self] x, active in
-            self?.overlay.sendTouch(x: x, active: active)
+        touchReader.onTouch = { [weak self] x, count in
+            self?.overlay.sendTouch(x: x, active: count > 0)
         }
         // Runs before setupStatusItem() — it's fully synchronous, so
         // touchReader.unavailableReason is known in time to show up in the

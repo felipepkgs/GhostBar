@@ -56,8 +56,8 @@ private typealias MTDeviceStopFn = @convention(c) (MTDeviceRef?) -> Void
 final class TouchPositionReader {
     static let shared = TouchPositionReader()
 
-    /// Called on the main thread with the active touch's normalized x [0, 1] and whether a finger is down.
-    var onTouch: ((_ x: Float, _ active: Bool) -> Void)?
+    /// Called on the main thread with the active touch's normalized x [0, 1] and the reported contact count.
+    var onTouch: ((_ x: Float, _ count: Int) -> Void)?
 
     /// nil once start() finds a working Touch Bar digitizer; otherwise a
     /// short reason, set on whichever guard in start() bailed. Every failure
@@ -142,11 +142,11 @@ final class TouchPositionReader {
     private static let frameCallback: MTFrameCallback = { _, touchesRaw, count, _, _ in
         guard let reader = TouchPositionReader.activeReader else { return }
         guard let touchesRaw, count > 0 else {
-            DispatchQueue.main.async { reader.onTouch?(0, false) }
+            DispatchQueue.main.async { reader.onTouch?(0, 0) }
             return
         }
         let touches = touchesRaw.assumingMemoryBound(to: MTTouch.self)
         let x = touches[0].normalizedVector.position.x
-        DispatchQueue.main.async { reader.onTouch?(x, true) }
+        DispatchQueue.main.async { reader.onTouch?(x, count) }
     }
 }
