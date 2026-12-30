@@ -169,3 +169,20 @@ make this unsuitable for permanent always-on use.
    timeout, stop on hide, restart after wake and fallback on stream failure.
    Recheck on OS updates. Keep CLI capture experimental until cost, privacy
    and latency are acceptable.
+
+## Follow-up — first contact and sampling
+
+The 200 ms post-capture wait above describes the original prototype.
+The revised loop targets 100 ms between starts, serially, only while shown.
+A down edge cancels the wait or requests one follow-up if a capture is
+already running. The ring can draw before the first image and remains for
+at least 120 ms from down for short taps. Both edges bypass JS throttling.
+This cannot guarantee a pre-activation screenshot or recover missing HID
+events. Native actions still fire normally.
+
+A 20-frame isolated run including pacing measured 9.62 samples/s,
+35–63 ms request times, 2.08 s wall, 0.42 user + 0.26 system seconds
+(~33% of one core), 11,485,184 B maximum RSS. These are capture costs,
+not screen refresh or input latency. The offscreen test exercises a
+down/up pair before first delivery. Verify physical taps and re-touch
+during fade manually.

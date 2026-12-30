@@ -1,6 +1,7 @@
 import AppKit
 
 enum ScreenshotCapture {
+    static let interval: TimeInterval = 0.1
     // shortcut: one child and temporary PNG per sample, replace when a stream delivers frames.
     static func frame() throws -> CGImage {
         let files = FileManager.default

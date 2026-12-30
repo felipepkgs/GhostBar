@@ -9,6 +9,7 @@ final class OverlayPanelController: NSObject {
     private weak var mirror: MirrorView?
     private var lastSend: TimeInterval = 0
     private let minInterval: TimeInterval = 1.0 / 60.0 // caps evaluateJavaScript rate
+    private var fadingOut = false
     private var wasTouchActive = false
     // Debounced at schedule time, not play time: a burst of fast taps each
     // hit the touch-down edge, and scheduling a delayed play for every one
@@ -247,6 +248,7 @@ final class OverlayPanelController: NSObject {
 
     private func fadeIn() {
         guard !panel.isVisible else { return }
+        fadingOut = false
         refreshLiveLayout()
         panel.alphaValue = 0
         panel.orderFrontRegardless()
@@ -269,12 +271,13 @@ final class OverlayPanelController: NSObject {
     }
 
     private func fadeOut() {
+        fadingOut = true
         NSAnimationContext.runAnimationGroup({ ctx in
             ctx.duration = hideAnimDuration
             ctx.timingFunction = CAMediaTimingFunction(name: .easeIn)
             panel.animator().alphaValue = 0
         }, completionHandler: { [weak self] in
-            guard let self, self.panel.alphaValue == 0 else { return }
+            guard let self, self.fadingOut, self.panel.alphaValue == 0 else { return }
             self.mirror?.stop()
             self.panel.orderOut(nil)
             self.panel.alphaValue = 1
@@ -315,6 +318,7 @@ final class OverlayPanelController: NSObject {
 
     /// Must be called on the main thread.
     func sendTouch(x: Float, active: Bool) {
+        let edge = active != wasTouchActive
         if active {
             repositionIfNeeded()
             revealPanel(hideAfter: idleHideDelay)
@@ -324,7 +328,14 @@ final class OverlayPanelController: NSObject {
             // maybeScheduleTouchSound for how it decides whether this
             // position is a volume/mute control that already has its own
             // system sound.
-            if !wasTouchActive {
+            if edge {
+                if mirror != nil || fadingOut {
+                    fadingOut = false
+                    NSAnimationContext.runAnimationGroup { context in
+                        context.duration = 0
+                        panel.animator().alphaValue = CGFloat(Settings.panelOpacity)
+                    }
+                }
                 maybeScheduleTouchSound(x: x)
             }
         }
@@ -332,7 +343,7 @@ final class OverlayPanelController: NSObject {
         wasTouchActive = active
 
         let now = ProcessInfo.processInfo.systemUptime
-        guard now - lastSend >= minInterval else { return }
+        guard edge || now - lastSend >= minInterval else { return }
         lastSend = now
         let js = "window.onTouchPosition && window.onTouchPosition({x: \(x), active: \(active)});"
         webView.evaluateJavaScript(js)
