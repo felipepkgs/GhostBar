@@ -19,8 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // so a rejected duplicate never reaches this point at all. See
         // SingleInstanceLock.swift for why (an atomic file lock replacing
         // an earlier NSWorkspace-based check that had a real TOCTOU race).
-        touchReader.onTouch = { [weak self] x, active in
-            self?.overlay.sendTouch(x: x, active: active)
+        touchReader.onTouch = { [weak self] x, count in
+            self?.overlay.sendTouch(x: x, active: count > 0)
         }
         // Runs before setupStatusItem() — it's fully synchronous, so
         // touchReader.unavailableReason is known in time to show up in the
@@ -61,8 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // with the app's name. Template mode lets AppKit recolor it for the
         // light/dark menu bar automatically, same as an SF Symbol would.
         // Bundle.image(forResource:) only searches the bundle's top-level
-        // Resources/, not subdirectories — needs the explicit lookup, same
-        // as loadOverlay()'s subdirectory: "overlay" below.
+        // Resources/, not subdirectories — needs the explicit lookup.
         if let url = GhostBarResources.url(forResource: "ghost-icon", withExtension: "png", subdirectory: "statusbar"),
            let icon = NSImage(contentsOf: url) {
             icon.isTemplate = true
@@ -223,12 +222,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updateMenuItem.title = "Check for Updates…"
     }
 
-    /// Required placement for the Icons8 free-license attribution (Control
-    /// Strip icons in Resources/overlay/icons/) — see also README's Credits
-    /// section, the license's other allowed placement.
     @objc private func showAbout() {
         let credits = NSMutableAttributedString(
-            string: "Touch Bar icons by ",
+            string: "GhostBar icons by ",
             attributes: [.font: NSFont.systemFont(ofSize: 11)]
         )
         credits.append(NSAttributedString(

@@ -14,7 +14,7 @@ struct OnboardingView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Welcome to GhostBar").font(.title2.bold())
 
-            Text("GhostBar shows where you're touching on a Touch Bar whose display has failed, and flashes up brightness, volume, and media actions as you press them. No permissions to grant — it works out of the box.")
+            Text("GhostBar mirrors your Touch Bar while the panel is visible. It marks your finger position and shows names for recognized system actions. Touches still activate controls immediately.")
                 .fixedSize(horizontal: false, vertical: true)
 
             Text("It lives in the menu bar — no Dock icon. Press ⌃⌥⌘T anytime to pin the panel open.")

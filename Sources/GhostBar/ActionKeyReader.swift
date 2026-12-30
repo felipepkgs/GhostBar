@@ -13,13 +13,16 @@ final class ActionKeyReader {
     private var monitor: Any?
 
     // NX_KEYTYPE_* values from IOKit/hidsystem/ev_keymap.h
-    private let labels: [Int16: String] = [
+    private static let labels: [Int: String] = [
         0: "Volume Up",
         1: "Volume Down",
         2: "Brightness Up",
         3: "Brightness Down",
         7: "Mute",
+        11: "Contrast Up",
+        12: "Contrast Down",
         14: "Eject",
+        15: "Display Mirroring",
         16: "Play / Pause",
         17: "Next",
         18: "Previous",
@@ -44,12 +47,12 @@ final class ActionKeyReader {
     }
 
     private func handle(_ event: NSEvent) {
-        guard event.subtype.rawValue == 8 else { return } // AUX_CONTROL_BUTTONS
-        let data1 = event.data1
-        let keyCode = Int16((data1 & 0xFFFF0000) >> 16)
-        let keyState = (data1 & 0x0000FF00) >> 8
-        guard keyState == 0xA else { return } // 0xA = key down, 0xB = key up
-        guard let label = labels[keyCode] else { return }
+        guard let label = Self.label(subtype: event.subtype.rawValue, data: event.data1) else { return }
         onAction?(label)
+    }
+
+    static func label(subtype: Int16, data: Int) -> String? {
+        guard subtype == 8, (data >> 8) & 0xff == 0x0a else { return nil }
+        return labels[(data >> 16) & 0xffff]
     }
 }
