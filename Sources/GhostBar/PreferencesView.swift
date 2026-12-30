@@ -19,10 +19,6 @@ struct PreferencesView: View {
         Binding(get: { LoginItem.isEnabled }, set: { LoginItem.setEnabled($0) })
     }
 
-    // ColorPicker needs a Color binding, but @AppStorage only stores
-    // primitives — stored as a hex string instead (also what's pushed to
-    // the overlay's CSS custom property, see OverlayPanelController), with
-    // this as the SwiftUI-facing view onto it.
     var body: some View {
         Form {
             Section("Behavior") {

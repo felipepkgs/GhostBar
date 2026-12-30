@@ -8,48 +8,75 @@ final class MirrorView: NSView {
     private var downAt: DispatchTime?
     private var image: CGImage?
     private var finger: CGFloat?
-    private weak var template: NSView?
+    static let captionHeight: CGFloat = 24
+    private let caption = NSTextField(labelWithString: "")
+    private var clearAction: DispatchWorkItem?
+    private var failed = false
+    var hasAction: Bool { clearAction != nil }
 
-    func start(over template: NSView) {
-        self.template = template
-        autoresizingMask = [.width, .height]
-        template.superview?.addSubview(self)
+    func start() {
+        caption.font = .systemFont(ofSize: 14, weight: .medium)
+        caption.textColor = .white
+        caption.backgroundColor = .black
+        caption.drawsBackground = true
+        caption.isHidden = true
+        caption.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(caption)
+        NSLayoutConstraint.activate([
+            caption.centerXAnchor.constraint(equalTo: centerXAnchor),
+            caption.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
         sample()
+    }
+
+    private func showCaptureStatus() {
+        caption.isHidden = !failed
+        caption.stringValue = failed ? "Touch Bar capture unavailable" : ""
+    }
+
+    func showAction(_ name: String, duration: TimeInterval) {
+        clearAction?.cancel()
+        caption.stringValue = name
+        caption.isHidden = false
+        let work = DispatchWorkItem { [weak self] in
+            self?.showCaptureStatus()
+            self?.clearAction = nil
+        }
+        clearAction = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + duration, execute: work)
     }
 
     func stop() {
         pending?.cancel()
         pending = nil
         clearTap?.cancel()
-        template?.isHidden = false
-        removeFromSuperview()
+        clearAction?.cancel()
         image = nil
     }
 
     private func sample() {
-        guard superview != nil else { return }
+        guard window != nil else { return }
         pending = nil
         let next = DispatchTime.now() + ScreenshotCapture.interval
         Self.queue.async { [weak self] in
             guard self != nil else { return }
             let frame = try? ScreenshotCapture.frame()
             DispatchQueue.main.async { [weak self] in
-                guard let self, self.superview != nil else { return }
-                guard let frame else {
-                    self.stop()
-                    return
-                }
+                guard let self, self.window != nil else { return }
                 self.image = frame
-                self.template?.isHidden = true
                 self.needsDisplay = true
-                if self.refreshAfterCapture {
+                if self.failed != (frame == nil) {
+                    self.failed = frame == nil
+                    if !self.hasAction { self.showCaptureStatus() }
+                }
+                if frame != nil && self.refreshAfterCapture {
                     self.refreshAfterCapture = false
                     self.sample()
                     return
                 }
                 let work = DispatchWorkItem { [weak self] in self?.sample() }
                 self.pending = work
-                DispatchQueue.main.asyncAfter(deadline: next, execute: work)
+                DispatchQueue.main.asyncAfter(deadline: frame == nil ? .now() + 1 : next, execute: work)
             }
         }
     }
@@ -83,16 +110,14 @@ final class MirrorView: NSView {
 
     override func draw(_ dirtyRect: NSRect) {
         guard let context = NSGraphicsContext.current?.cgContext else { return }
-        let width = bounds.width * 0.96
-        if let image {
-            let height = width * CGFloat(image.height) / CGFloat(image.width)
-            let bar = CGRect(x: bounds.midX - width / 2, y: bounds.midY - height / 2, width: width, height: height)
-            context.draw(image, in: bar)
-        }
+        let bar = CGRect(x: 0, y: Self.captionHeight, width: bounds.width, height: bounds.height - Self.captionHeight)
+        context.clear(bounds)
+        if let image { context.draw(image, in: bar) }
         if let finger {
+            let x = min(max(9, bar.width * finger), bar.width - 9)
             context.setStrokeColor(NSColor.cyan.cgColor)
             context.setLineWidth(2)
-            context.strokeEllipse(in: CGRect(x: bounds.midX + width * (finger - 0.5) - 8, y: bounds.midY - 8, width: 16, height: 16))
+            context.strokeEllipse(in: CGRect(x: x - 8, y: bar.midY - 8, width: 16, height: 16))
         }
     }
 }

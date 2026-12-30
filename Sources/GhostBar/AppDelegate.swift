@@ -61,8 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // with the app's name. Template mode lets AppKit recolor it for the
         // light/dark menu bar automatically, same as an SF Symbol would.
         // Bundle.image(forResource:) only searches the bundle's top-level
-        // Resources/, not subdirectories — needs the explicit lookup, same
-        // as loadOverlay()'s subdirectory: "overlay" below.
+        // Resources/, not subdirectories — needs the explicit lookup.
         if let url = GhostBarResources.url(forResource: "ghost-icon", withExtension: "png", subdirectory: "statusbar"),
            let icon = NSImage(contentsOf: url) {
             icon.isTemplate = true
@@ -223,12 +222,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         updateMenuItem.title = "Check for Updates…"
     }
 
-    /// Required placement for the Icons8 free-license attribution (Control
-    /// Strip icons in Resources/overlay/icons/) — see also README's Credits
-    /// section, the license's other allowed placement.
     @objc private func showAbout() {
         let credits = NSMutableAttributedString(
-            string: "Touch Bar icons by ",
+            string: "GhostBar icons by ",
             attributes: [.font: NSFont.systemFont(ofSize: 11)]
         )
         credits.append(NSAttributedString(

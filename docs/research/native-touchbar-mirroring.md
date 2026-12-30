@@ -1,6 +1,16 @@
 # Native Touch Bar mirroring
 
-## Baseline and reuse
+## Current experimental build
+
+Run `swift run` after quitting other instances. This supersedes the original
+template and opt-in instructions below. The panel now displays only captured
+frames, a finger marker and temporary system action names. Failed capture
+clears stale pixels and retries once per second while visible. The 1004 pt
+default width corresponds to 2008 pixels at 2×. Action names come from
+recognized system-defined key-down events, independent of frame pixels.
+Unknown keys are ignored. Optional touch sound no longer uses template hit zones.
+
+## Original baseline and reuse
 
 GhostBar is a dependency-free Swift 5.9 executable targeting macOS 13+.
 No test target. Keep AppDelegate wiring, single-instance lock and Carbon
@@ -104,7 +114,7 @@ swift build
 swiftc -target arm64-apple-macos13.0 Scripts/MirrorProbe/*.swift -o .build/mirror-probe
 .build/mirror-probe
 .build/mirror-probe --sky
-swiftc -target arm64-apple-macos13.0 Sources/GhostBar/{ScreenshotCapture,MirrorView}.swift Scripts/ScreenshotProbe/main.swift -o .build/shot-probe
+swiftc -target arm64-apple-macos13.0 Sources/GhostBar/{ActionKeyReader,ScreenshotCapture,MirrorView}.swift Scripts/ScreenshotProbe/main.swift -o .build/shot-probe
 /usr/bin/time -l .build/shot-probe
 .build/shot-probe --view
 swiftc -target arm64-apple-macos13.0 Sources/GhostBar/TouchPositionReader.swift Scripts/ContactProbe/main.swift -o .build/contact-probe
@@ -112,17 +122,8 @@ swiftc -target arm64-apple-macos13.0 Sources/GhostBar/TouchPositionReader.swift 
 ```
 
 Quit the installed instance before testing the app because of the lock.
-Use `GHOSTBAR_CAPTURE=screenshot swift run` and the existing toggle.
-Plain `swift run` restores templates. No stored setting or install change.
-The native probes remain outside the app because neither delivered frames.
-
-MirrorView samples serially while shown, waits 200 ms after delivery and
-draws at original aspect ratio. Touch updates bypass JS throttling. On
-failure or timeout the template remains or returns until next show. A final
-in-flight capture may finish after hiding. WKWebView remains loaded, so
-template toasts are hidden while mirroring and optional sound hit tests
-still use approximate positions. First reveal can briefly show templates.
-Only this hardware's image dimensions are accepted.
+The DFR and SkyLight probes remain separate from the app. One in-flight
+capture may finish after hiding. Only 2008×60 frames are accepted.
 
 No new grants requested. Screen & System Audio Recording access may depend
 on the launching identity. Denied access and packaged TCC were not tested.
