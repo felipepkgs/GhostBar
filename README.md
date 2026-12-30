@@ -1,8 +1,8 @@
 # GhostBar
 
-This experimental branch mirrors the actual Touch Bar using macOS
+GhostBar mirrors the actual Touch Bar using macOS
 `screencapture -b`. Run `swift run` with any other GhostBar instance closed.
-Homebrew installs the published release.
+Use Homebrew for the packaged app.
 
 - Touch to show the bar and track your finger. Native controls activate normally.
 - Press ⌃⌥⌘T to pin or hide it. Change the shortcut, size, opacity,

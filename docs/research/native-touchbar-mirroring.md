@@ -187,3 +187,23 @@ A 20-frame isolated run including pacing measured 9.62 samples/s,
 not screen refresh or input latency. The offscreen test exercises a
 down/up pair before first delivery. Verify physical taps and re-touch
 during fade manually.
+
+## Developer fixture
+
+Run `swift tools/TouchBarTestBench.swift` in a separate terminal with
+GhostBar pinned. Choose App Controls in Keyboard settings and keep the
+bench in front. The timer defaults to 4 Hz. Change it to compare the
+expected frame number and time with the sampled bar. The log counts
+callbacks, not completed gestures. Native actions remain enabled.
+
+### Controls
+
+![Counter, color, switch and slider](screenshots/controls.png)
+
+### Motion
+
+![Changing progress, color and timestamp](screenshots/motion.png)
+
+### Touch phases
+
+![Hold target and reported phase](screenshots/interaction.png)
