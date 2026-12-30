@@ -52,10 +52,9 @@ For building from source, dev iteration, and architecture details, see
 
 ## Credits
 
-The menu bar glyph
-(`Resources/statusbar/`) and the app icon (`Scripts/assets/ghost-source.png`,
-composited into `AppIcon.icns`) are by [Icons8](https://icons8.com), used
-under their free license.
+The menu bar glyph (`Sources/GhostBar/Resources/statusbar/ghost-icon.png`)
+and the app icon artwork (`Scripts/assets/ghost-source-filled.png`) are
+by [Icons8](https://icons8.com).
 
 ## License
 

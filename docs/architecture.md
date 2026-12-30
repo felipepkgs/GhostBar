@@ -24,6 +24,15 @@ provides the settings and onboarding windows.
 Private framework symbols are resolved via `dlopen`/`dlsym` at runtime,
 never linked at build time.
 
+## Panel lifecycle
+
+Touch frames refresh a three-second timeout. If a release never arrives,
+the controller clears the contact and applies the usual hide delay.
+A pinned panel stays open until toggled off or Preferences closes. Sleep
+stops capture and clears contact state. Only pinned panels reopen on wake.
+Fixed built-in placement responds to screen and settings notifications.
+Cursor-based placement tracks movement at 30 Hz while visible.
+
 ## Building from source
 
 ```sh
