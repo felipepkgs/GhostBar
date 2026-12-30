@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 600" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="a" x2=".25" y2="1"><stop stop-color="#bcfaff"/><stop offset=".42" stop-color="#60b7ff"/><stop offset="1" stop-color="#244ed6"/></linearGradient>
+ <linearGradient id="b" x1=".7" y1="0" x2="1" y2=".85"><stop stop-color="#f3caff"/><stop offset=".46" stop-color="#9987fd"/><stop offset="1" stop-color="#4532c5"/></linearGradient>
+ <linearGradient id="c" x1=".28" y1=".05" x2=".6" y2=".96"><stop stop-color="#a4edff"/><stop offset=".45" stop-color="#347bff"/><stop offset="1" stop-color="#0d258e"/></linearGradient>
+ <linearGradient id="d" x1=".88" y1="0" x2=".97" y2=".92"><stop stop-color="#82d6ff"/><stop offset=".46" stop-color="#2855e9"/><stop offset="1" stop-color="#081965"/></linearGradient>
+ <linearGradient id="e" x1=".07" y1="0" x2=".32" y2="1"><stop stop-color="#709afe"/><stop offset=".35" stop-color="#3752dd"/><stop offset="1" stop-color="#0b1769"/></linearGradient>
+</defs>
+<path fill="url(#b)" d="M1600 10C1372 42 1404 337 633 473L0 600H1600Z"/>
+<path fill="url(#a)" d="M0 45C307 109 254 454 1270 410L1600 600H0Z"/>
+<path fill="url(#c)" d="M0 166C409 173 402 520 1600 315V600H0Z"/>
+<path fill="url(#d)" d="M1600 128C1290 167 1224 479 59 515L0 600H1600Z"/>
+<path fill="url(#e)" d="M0 303C392 292 625 633 1600 471V600H0Z"/>
+</svg>
