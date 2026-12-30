@@ -1,22 +1,6 @@
 #!/usr/bin/env swift
-// Draws the GhostBar app icon (same ghost silhouette as the menu bar icon,
-// on the overlay's dark glass gradient) and exports every size iconutil
-// needs for an .icns. Run via Scripts/generate_icon.sh, not directly — that
-// script also invokes iconutil afterwards.
-//
-// Previously a pill+glow-dot motif unrelated to the menu bar icon — Finder/
-// Dock/Raycast/Spotlight all showed a different "app identity" than the
-// status bar glyph. Then briefly the same thin-OUTLINE glyph as the menu
-// bar (assets/ghost-source.png, Icons8 "glyph-neue") — looked right at
-// 512px, but that outline's fine strokes turn into an illegible smudge at
-// the 16-32px Raycast/Spotlight actually render (a thin stroke anti-aliases
-// away long before a filled shape does). assets/ghost-source-filled.png
-// (Icons8 "ios-filled", same ghost pose, solid) is what's actually used for
-// the icns now — recolored white below since Icons8 ships it black. The
-// menu bar glyph stays on the outline version; it's template-rendered at a
-// fixed small size against a neutral bar, not competing with a bold Dock/
-// Raycast icon grid, and already looked right there.
-// See README's Credits section for attribution.
+// Run Scripts/generate_icon.sh to build AppIcon.icns from the Icons8 iOS Filled ghost.
+// The menu bar uses a separate Glyph Neue template. See README for credits.
 
 import AppKit
 

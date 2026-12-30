@@ -1,37 +1,19 @@
 # Native Touch Bar mirroring
 
-## Current experimental build
+## Current implementation
 
-Run `swift run` after quitting other instances. This supersedes the original
-template and opt-in instructions below. The panel now displays only captured
-frames, a finger marker and temporary system action names. Failed capture
-clears stale pixels and retries once per second while visible. The 1004 pt
-default width corresponds to 2008 pixels at 2×. Action names come from
-recognized system-defined key-down events, independent of frame pixels.
-Unknown keys are ignored. Optional touch sound no longer uses template hit zones.
+GhostBar mirrors the rendered Touch Bar with `screencapture -x -b` while
+the panel is visible. AppKit draws the latest frame, finger marker and
+recognized system action names. Failed capture clears stale pixels and
+retries after one second. The default width is 1004 points at 2×.
+See [architecture](../architecture.md) for the current code.
 
-## Original baseline and reuse
+## Historical baseline
 
-GhostBar is a dependency-free Swift 5.9 executable targeting macOS 13+.
-No test target. Keep AppDelegate wiring, single-instance lock and Carbon
-toggle. OverlayPanelController owns the floating glass NSPanel, cursor /
-built-in display positioning, 30 Hz visible placement checks, pinning,
-preview, fades and cancellable Settings.idleHideDelay. WKWebView draws
-the template, sound hit zones, dot and system action toasts. ControlStripReader
-reads FullCustomized and per-app then global presentation preferences on
-show/app activation. Only functionKeys gets a separate mode. This cannot
-describe transient Fn, sliders, or arbitrary app items. ActionKeyReader
-observes system-defined events after actions. TouchPositionReader observes
-MultitouchSupport contact frames from the selected device family and sends
-first normalized x or zero-count release to main. JS throttling can drop a
-release. Keep live finger drawing independent of that throttle.
-
-History starts with mocks (d03c446), documents a failed DFR attempt
-(a085e4d), adds preference layout (a56c991) and fresh gesture placement
-(b0c714b). [Prior notes](../dead-ends.md) report no frames and visibility
-zero. Entitlement gating was a hypothesis. No previous stream source found
-by git log -SDFRTouchBarCreateDisplayStream outside documentation.
-Preserve [existing architecture](../architecture.md) as the default.
+Earlier releases used WebKit templates based on Control Strip preferences.
+They could not represent arbitrary app controls or transient sliders.
+The [direct stream experiments](../dead-ends.md) below explain the choice
+of screenshot capture.
 
 Operator baseline on Mac14,7 M2, 8 GB, black OLED with working input:
 screencapture -b succeeded. Locally confirmed /tmp/ghostbar-test.png is
@@ -46,7 +28,7 @@ screencapture -b succeeded. Locally confirmed /tmp/ghostbar-test.png is
 | CoreGraphics | CGGetOnlineDisplayList returned one 2048×1280 display. SDK CGDisplayStream.h marks start/stop obsolete at deployment target 15. The project's target 13 compiled and ran. | No independent bar ID for [display streaming](https://developer.apple.com/documentation/coregraphics/cgdisplaystreamcreatewithdispatchqueue). |
 | [ScreenCaptureKit](https://developer.apple.com/documentation/screencapturekit/scshareablecontent) | Screen capture preflight passed here. SCShareableContent listed the same single display. Public filters target displays, apps or windows. | No documented bar source found. No desktop capture attempted. |
 | [IOSurface callback](https://developer.apple.com/documentation/coregraphics/cgdisplaystreamframeavailablehandler) | SDK describes pixel buffer, timestamp and update metadata. No surface received locally. | Transport only. No contacts. Retain use count across asynchronous display and decrement on replacement per CGDisplayStream.h. |
-| screencapture -x -b | Locally decoded 20/20 real 2008×60 PNGs. | Working opt-in visual fallback. Expensive and sampled. |
+| screencapture -x -b | Locally decoded 20/20 real 2008×60 PNGs. | Current production backend. Sampled while visible. |
 | MultitouchSupport | MTRegisterContactFrameCallback resolved. Reader recognized family 176 (60 columns × 2 rows). | Reuse for observation. Physical transitions pending. |
 
 ### Why the command differs
@@ -111,6 +93,8 @@ Run from repo root in a logged-in session. Probes are separate from the app.
 
 ```sh
 swift build
+swiftc -target arm64-apple-macos13.0 Sources/GhostBar/{Settings,MirrorView,OverlayPanelController}.swift Scripts/LifecycleProbe/main.swift -o .build/lifecycle-probe
+.build/lifecycle-probe
 swiftc -target arm64-apple-macos13.0 Scripts/MirrorProbe/*.swift -o .build/mirror-probe
 .build/mirror-probe
 .build/mirror-probe --sky
@@ -134,10 +118,15 @@ No archive. A crash or cleanup failure could leave a PNG behind.
 
 ## Measurements and validation
 
-Local arm64 Swift 6.4.4 debug build passed with CLT linker search path
-warnings. No test target. Offscreen --view passed live capture, center pixel
-opacity, simulated contact/release calls and template restoration. Existing
-running app left alone. These are isolated /usr/bin/time -l measurements.
+The lifecycle probe substitutes a failed capture followed by generated
+frames. It checks automatic recovery, pinning, Preferences dismissal,
+simulated sleep/wake, and contact timeouts without a physical Touch Bar.
+The separate screenshot probe checks live capture, the marker, corners,
+and action labels.
+
+### Original prototype measurements
+
+These are isolated `/usr/bin/time -l` measurements on arm64.
 
 | Run | Wall | User + system CPU | Maximum RSS |
 |---|---:|---:|---:|
@@ -152,7 +141,7 @@ These figures exclude the full UI. They do not measure unique frames,
 finger-to-photon latency or energy. Repeated process launches and writes
 make this unsuitable for permanent always-on use.
 
-## Next experiments and production recommendation
+## Manual checks and future work
 
 1. Pin in a non-sensitive app. Switch apps, hold/release Fn, expand/collapse
    Control Strip, move volume and brightness sliders and compare app-specific
@@ -164,12 +153,8 @@ make this unsuitable for permanent always-on use.
 3. Measure hidden, pinned and interacting app plus children in Activity
    Monitor CPU, memory and Energy over matched intervals. Use external
    high-speed video for end-to-end timing. All three steps remain manual.
-4. Keep templates as production default. Prefer a verified event-driven
-   source feeding a single latest surface into a native layer, independent
-   contact overlay and existing visibility controller. Require first-frame
-   timeout, stop on hide, restart after wake and fallback on stream failure.
-   Recheck on OS updates. Keep CLI capture experimental until cost, privacy
-   and latency are acceptable.
+4. Recheck event-driven streams after OS updates. Require actual frame
+   delivery, a first-frame timeout and screenshot fallback before switching.
 
 ## Follow-up — first contact and sampling
 
@@ -177,7 +162,7 @@ The 200 ms post-capture wait above describes the original prototype.
 The revised loop targets 100 ms between starts, serially, only while shown.
 A down edge cancels the wait or requests one follow-up if a capture is
 already running. The ring can draw before the first image and remains for
-at least 120 ms from down for short taps. Both edges bypass JS throttling.
+at least 120 ms from down for short taps.
 This cannot guarantee a pre-activation screenshot or recover missing HID
 events. Native actions still fire normally.
 

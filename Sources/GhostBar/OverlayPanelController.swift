@@ -8,7 +8,8 @@ final class OverlayPanelController: NSObject {
     private var hideWorkItem: DispatchWorkItem?
     private var displayTrackingTimer: Timer?
     private(set) var isPinned = false
-    private var wasTouchActive = false
+    private var contactTimeout: Timer?
+    private var sleeping = false
     private var lastSound: TimeInterval = 0
 
     private static let tinkSoundID: SystemSoundID = {
@@ -28,12 +29,37 @@ final class OverlayPanelController: NSObject {
         panel.ignoresMouseEvents = true
         NotificationCenter.default.addObserver(self, selector: #selector(defaultsChanged),
             name: UserDefaults.didChangeNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(defaultsChanged),
+            name: NSApplication.didChangeScreenParametersNotification, object: nil)
+        let workspace = NSWorkspace.shared.notificationCenter
+        workspace.addObserver(self, selector: #selector(willSleep), name: NSWorkspace.willSleepNotification, object: nil)
+        workspace.addObserver(self, selector: #selector(didWake), name: NSWorkspace.didWakeNotification, object: nil)
+    }
+
+    @objc private func willSleep() {
+        sleeping = true
+        stopCapture()
+    }
+
+    @objc private func didWake() {
+        sleeping = false
+        if isPinned { show() }
     }
 
     @objc private func defaultsChanged() {
         guard panel.isVisible else { return }
         panel.alphaValue = CGFloat(Settings.panelOpacity)
+        updatePlacement()
+    }
+
+    private func updatePlacement() {
+        displayTrackingTimer?.invalidate()
+        displayTrackingTimer = nil
         positionPanel()
+        guard Settings.panelPlacement != .builtIn else { return }
+        displayTrackingTimer = Timer.scheduledTimer(withTimeInterval: 1 / 30, repeats: true) { [weak self] _ in
+            self?.positionPanel()
+        }
     }
 
     private func positionPanel() {
@@ -47,8 +73,9 @@ final class OverlayPanelController: NSObject {
             return CGDisplayIsBuiltin(id.uint32Value) != 0
         }
         guard let frame = (screen ?? NSScreen.main)?.visibleFrame else { return }
-        let width = min(frame.width, (1004 * CGFloat(Settings.panelScale)).rounded())
-        let height = (width * 60 / 2008).rounded() + MirrorView.captionHeight
+        let pixels = ScreenshotCapture.pixels
+        let width = min(frame.width, (pixels.width / 2 * CGFloat(Settings.panelScale)).rounded())
+        let height = (width * pixels.height / pixels.width).rounded() + MirrorView.captionHeight
         let x = placement == .followMouse ? pointer.x - width / 2 : frame.midX - width / 2
         let y = placement == .followMouse ? pointer.y + 24 : frame.midY - height / 2
         let target = NSRect(x: min(max(x, frame.minX), frame.maxX - width).rounded(),
@@ -59,21 +86,24 @@ final class OverlayPanelController: NSObject {
 
     private func show() {
         hideWorkItem?.cancel()
-        guard !panel.isVisible else { return }
-        positionPanel()
+        guard !sleeping, !panel.isVisible else { return }
+        updatePlacement()
         panel.alphaValue = CGFloat(Settings.panelOpacity)
         let view = MirrorView(frame: NSRect(origin: .zero, size: panel.frame.size))
         panel.contentView = view
         panel.orderFrontRegardless()
         view.start()
-        displayTrackingTimer = Timer.scheduledTimer(withTimeInterval: 1 / 30, repeats: true) { [weak self] _ in
-            self?.positionPanel()
-        }
     }
 
     private func hide() {
-        hideWorkItem?.cancel()
         isPinned = false
+        stopCapture()
+    }
+
+    private func stopCapture() {
+        hideWorkItem?.cancel()
+        contactTimeout?.invalidate()
+        contactTimeout = nil
         displayTrackingTimer?.invalidate()
         displayTrackingTimer = nil
         mirror?.stop()
@@ -103,23 +133,36 @@ final class OverlayPanelController: NSObject {
     }
 
     func sendTouch(x: Float, active: Bool) {
+        guard !sleeping else { return }
         if active {
             show()
-            let now = ProcessInfo.processInfo.systemUptime
-            if !wasTouchActive, Settings.playTouchSound, now - lastSound >= 0.12 {
-                lastSound = now
-                AudioServicesPlaySystemSound(Self.tinkSoundID)
+            // A lost zero-contact frame must not keep capture alive indefinitely.
+            let timeout: TimeInterval = 3
+            if let contactTimeout {
+                contactTimeout.fireDate = Date(timeIntervalSinceNow: timeout)
+            } else {
+                contactTimeout = Timer.scheduledTimer(withTimeInterval: timeout, repeats: false) { [weak self] _ in
+                    self?.sendTouch(x: 0, active: false)
+                }
+                let now = ProcessInfo.processInfo.systemUptime
+                if Settings.playTouchSound, now - lastSound >= 0.12 {
+                    lastSound = now
+                    AudioServicesPlaySystemSound(Self.tinkSoundID)
+                }
             }
-        } else if wasTouchActive && panel.isVisible {
+        } else {
+            guard contactTimeout != nil else { return }
+            contactTimeout?.invalidate()
+            contactTimeout = nil
             hideAfter(mirror?.hasAction == true ? Settings.actionHideDelay : Settings.idleHideDelay)
         }
-        wasTouchActive = active
         mirror?.touch(x: x, active: active)
     }
 
     func sendAction(_ label: String) {
+        guard !sleeping else { return }
         show()
         mirror?.showAction(label, duration: Settings.actionHideDelay)
-        if !wasTouchActive { hideAfter(Settings.actionHideDelay) }
+        if contactTimeout == nil { hideAfter(Settings.actionHideDelay) }
     }
 }

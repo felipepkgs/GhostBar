@@ -1,6 +1,7 @@
 import AppKit
 
 enum ScreenshotCapture {
+    static let pixels = CGSize(width: 2008, height: 60)
     static let interval: TimeInterval = 0.1
     // shortcut: one child and temporary PNG per sample, replace when a stream delivers frames.
     static func frame() throws -> CGImage {
@@ -26,7 +27,7 @@ enum ScreenshotCapture {
         guard process.terminationStatus == 0,
               let source = CGImageSourceCreateWithData(try Data(contentsOf: url) as CFData, nil),
               let image = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary),
-              image.width == 2008, image.height == 60 else { throw CocoaError(.fileReadCorruptFile) }
+              image.width == Int(pixels.width), image.height == Int(pixels.height) else { throw CocoaError(.fileReadCorruptFile) }
         return image
     }
 }
